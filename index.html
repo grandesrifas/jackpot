@@ -2,7 +2,10 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Jackpots Casino</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
@@ -11,6 +14,52 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+        }
+        
+        .audio-button {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            padding: 5px;
+            background: rgba(0, 0, 0, 0.3);
+            border: none;
+            border-radius: 50%;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 12px;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            opacity: 0.3;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        
+        .audio-button:hover {
+            opacity: 0.8;
+            transform: scale(1.1);
+            background: rgba(0, 0, 0, 0.5);
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .audio-button:active {
+            transform: scale(0.95);
+        }
+        
+        .audio-button.enabled {
+            background: rgba(255, 102, 0, 0.3);
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .audio-button.enabled:hover {
+            background: rgba(255, 102, 0, 0.5);
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
         @keyframes titleGlow {
             0% { 
                 text-shadow: 
@@ -30,12 +79,16 @@
             background: #000;
             font-family: 'Orbitron', monospace;
             height: 100vh;
+            height: 100svh;
+            min-height: -webkit-fill-available;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             overflow: hidden;
             position: relative;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: none;
         }
         
         body::before {
@@ -98,30 +151,31 @@
             width: 100%;
             max-width: 1400px;
             height: 100vh;
+            height: 100svh;
+            min-height: -webkit-fill-available;
             justify-content: center;
+            margin-top: 120px;
         }
         
         .jackpot-row {
             display: flex;
             align-items: center;
             background: 
-                linear-gradient(145deg, rgba(0, 0, 0, 0.8), rgba(20, 20, 40, 0.9)),
-                linear-gradient(145deg, transparent 30%, rgba(255, 255, 255, 0.05) 50%, transparent 70%);
-            border-radius: 0;
-            padding: 35px 45px;
+                linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05)),
+                linear-gradient(145deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+            border-radius: 25px;
+            padding: 20px 30px;
             box-shadow: 
-                0 0 40px rgba(0, 255, 255, 0.4),
+                0 8px 32px rgba(0, 0, 0, 0.3),
                 inset 0 1px 0 rgba(255, 255, 255, 0.2),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.8);
+                inset 0 -1px 0 rgba(0, 0, 0, 0.1);
             backdrop-filter: blur(20px);
-            border: 1px solid rgba(0, 255, 255, 0.3);
-            border-left: 4px solid;
+            border: 2px solid rgba(255, 255, 255, 0.2);
             transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             position: relative;
             overflow: hidden;
-            height: 220px;
+            height: 180px;
             justify-content: space-between;
-            clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
         }
         
         .jackpot-row::before {
@@ -131,19 +185,27 @@
             left: -100%;
             width: 100%;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.3), transparent);
-            animation: shine 4s infinite;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: shine 6s infinite;
+            border-radius: 25px;
         }
         
         .jackpot-row::after {
             content: '';
             position: absolute;
             top: 0;
+            left: 0;
             right: 0;
-            width: 2px;
-            height: 100%;
-            background: linear-gradient(180deg, transparent, currentColor, transparent);
-            animation: scanLine 2s ease-in-out infinite alternate;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 2px,
+                rgba(255, 255, 255, 0.03) 2px,
+                rgba(255, 255, 255, 0.03) 4px
+            );
+            border-radius: 25px;
+            pointer-events: none;
         }
         
         @keyframes shine {
@@ -158,51 +220,58 @@
         }
         
         .jackpot-row:hover {
-            transform: translateY(-8px) scale(1.02);
+            transform: translateY(-5px) scale(1.02);
             box-shadow: 
-                0 0 60px rgba(0, 255, 255, 0.6),
-                0 20px 40px rgba(0, 0, 0, 0.8),
+                0 12px 40px rgba(0, 0, 0, 0.4),
                 inset 0 1px 0 rgba(255, 255, 255, 0.3);
-            border-color: rgba(0, 255, 255, 0.8);
+            border-color: rgba(255, 255, 255, 0.4);
         }
         
         .mega {
             background: 
-                linear-gradient(145deg, rgba(0, 50, 0, 0.8), rgba(0, 100, 50, 0.9)),
-                linear-gradient(145deg, transparent 30%, rgba(0, 255, 100, 0.1) 50%, transparent 70%);
-            border-left-color: #00ff64;
+                linear-gradient(145deg, rgba(0, 255, 100, 0.3), rgba(0, 200, 80, 0.2)),
+                linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border-color: rgba(0, 255, 100, 0.4);
             color: #00ff64;
+            margin-left: 0px;
+            margin-right: 0px;
         }
         
         .super {
             background: 
-                linear-gradient(145deg, rgba(0, 20, 50, 0.8), rgba(20, 50, 100, 0.9)),
-                linear-gradient(145deg, transparent 30%, rgba(0, 150, 255, 0.1) 50%, transparent 70%);
-            border-left-color: #0099ff;
+                linear-gradient(145deg, rgba(0, 150, 255, 0.3), rgba(0, 120, 200, 0.2)),
+                linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border-color: rgba(0, 150, 255, 0.4);
             color: #0099ff;
+            margin-left: 60px;
+            margin-right: 0px;
         }
         
         .mini {
             background: 
-                linear-gradient(145deg, rgba(50, 0, 20, 0.8), rgba(100, 20, 50, 0.9)),
-                linear-gradient(145deg, transparent 30%, rgba(255, 50, 150, 0.1) 50%, transparent 70%);
-            border-left-color: #ff3399;
+                linear-gradient(145deg, rgba(255, 50, 150, 0.3), rgba(200, 40, 120, 0.2)),
+                linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border-color: rgba(255, 50, 150, 0.4);
             color: #ff3399;
+            margin-left: 120px;
+            margin-right: 0px;
         }
         
         .jackpot-number {
             position: absolute;
-            top: 10px;
-            left: 15px;
-            font-size: 80px;
+            top: 50%;
+            left: 30px;
+            transform: translateY(-50%);
+            font-size: 120px;
             font-weight: 900;
             color: currentColor;
-            opacity: 0.7;
+            opacity: 0.9;
             text-shadow: 
-                0 0 30px currentColor,
+                0 0 20px currentColor,
+                0 0 40px currentColor,
                 0 0 60px currentColor;
             z-index: 1;
-            filter: drop-shadow(0 0 15px currentColor);
+            filter: drop-shadow(0 0 10px currentColor);
         }
         
         .jackpot-info {
@@ -210,84 +279,75 @@
             display: flex;
             flex-direction: column;
             align-items: flex-end;
-            gap: 12px;
-            padding-left: 120px;
+            gap: 8px;
+            padding-left: 180px;
         }
         
         .jackpot-label {
-            font-size: 28px;
+            font-size: 24px;
             font-weight: 700;
-            color: white;
+            color: currentColor;
             text-transform: uppercase;
-            letter-spacing: 4px;
+            letter-spacing: 3px;
             text-shadow: 
-                0 0 20px currentColor,
-                0 0 40px currentColor;
+                0 0 10px currentColor,
+                0 0 20px currentColor;
             text-align: right;
             filter: drop-shadow(0 0 5px currentColor);
+            opacity: 0.9;
         }
         
-        .jackpot-amount {
+        .mega .jackpot-amount {
             font-size: 96px;
             font-weight: 900;
             color: white;
             text-shadow: 
-                0 0 40px currentColor,
-                0 0 80px currentColor,
-                0 0 120px currentColor;
+                0 0 2px #000000,
+                0 0 4px #000000,
+                0 0 8px #00ff64,
+                0 0 16px #00ff64,
+                0 0 32px #00ff64;
+            -webkit-text-stroke: 2px #00ff64;
             animation: pulse 2s ease-in-out infinite alternate, glow 3s ease-in-out infinite alternate;
             text-align: right;
-            filter: drop-shadow(0 0 20px currentColor);
+            filter: drop-shadow(0 0 15px #00ff64);
+        }
+        
+        .super .jackpot-amount {
+            font-size: 96px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 
+                0 0 2px #000000,
+                0 0 4px #000000,
+                0 0 8px #0099ff,
+                0 0 16px #0099ff,
+                0 0 32px #0099ff;
+            -webkit-text-stroke: 2px #0099ff;
+            animation: pulse 2s ease-in-out infinite alternate, glow 3s ease-in-out infinite alternate;
+            text-align: right;
+            filter: drop-shadow(0 0 15px #0099ff);
+        }
+        
+        .mini .jackpot-amount {
+            font-size: 96px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 
+                0 0 2px #000000,
+                0 0 4px #000000,
+                0 0 8px #ff3399,
+                0 0 16px #ff3399,
+                0 0 32px #ff3399;
+            -webkit-text-stroke: 2px #ff3399;
+            animation: pulse 2s ease-in-out infinite alternate, glow 3s ease-in-out infinite alternate;
+            text-align: right;
+            filter: drop-shadow(0 0 15px #ff3399);
         }
         
         @keyframes pulse {
             0% { transform: scale(1); opacity: 0.9; }
             100% { transform: scale(1.08); opacity: 1; }
-        }
-        
-        .sorteo-button {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            padding: 15px 30px;
-            background: linear-gradient(145deg, #ff6600, #ff3300);
-            border: none;
-            border-radius: 10px;
-            color: white;
-            font-family: 'Orbitron', monospace;
-            font-size: 18px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            cursor: pointer;
-            box-shadow: 
-                0 0 20px rgba(255, 102, 0, 0.5),
-                0 5px 15px rgba(0, 0, 0, 0.3);
-            transition: all 0.3s ease;
-            z-index: 1000;
-            animation: buttonPulse 2s ease-in-out infinite alternate;
-        }
-        
-        .sorteo-button:hover {
-            transform: translateY(-3px) scale(1.05);
-            box-shadow: 
-                0 0 30px rgba(255, 102, 0, 0.8),
-                0 8px 25px rgba(0, 0, 0, 0.4);
-        }
-        
-        .sorteo-button:active {
-            transform: translateY(0) scale(0.95);
-        }
-        
-        .sorteo-button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            animation: none;
-        }
-        
-        @keyframes buttonPulse {
-            0% { box-shadow: 0 0 20px rgba(255, 102, 0, 0.5), 0 5px 15px rgba(0, 0, 0, 0.3); }
-            100% { box-shadow: 0 0 30px rgba(255, 102, 0, 0.8), 0 5px 15px rgba(0, 0, 0, 0.3); }
         }
         
         .winner-animation {
@@ -328,7 +388,7 @@
         .floating-text {
             position: absolute;
             top: 50%;
-            left: 30%;
+            left: 50%;
             transform: translate(-50%, -50%);
             font-size: 48px;
             font-weight: 900;
@@ -337,41 +397,61 @@
                 0 0 20px rgba(255, 255, 255, 0.8),
                 0 0 40px rgba(255, 255, 255, 0.6),
                 0 0 60px rgba(255, 255, 255, 0.4);
-            animation: floatingWinner 8s ease-out;
             pointer-events: none;
-            z-index: 10;
+            z-index: 20;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            max-width: 90%;
+            text-overflow: ellipsis;
+            opacity: 1;
+            animation: winnerMessage 8s ease-out;
         }
         
-        @keyframes floatingWinner {
+        .jackpot-content {
+            transition: opacity 0.3s ease-in-out;
+        }
+        
+        .jackpot-content.hidden {
+            opacity: 0;
+        }
+        
+        @keyframes winnerMessage {
             0% { 
-                opacity: 0; 
-                transform: translate(-50%, -50%) scale(0.5); 
+                opacity: 1; 
+                transform: translate(-50%, -50%) scale(0.8); 
             }
             10% { 
                 opacity: 1; 
-                transform: translate(-50%, -50%) scale(1.3); 
+                transform: translate(-50%, -50%) scale(1.2); 
             }
-            90% { 
+            20%, 80% { 
                 opacity: 1; 
-                transform: translate(-50%, -50%) scale(1.1); 
+                transform: translate(-50%, -50%) scale(1); 
             }
             100% { 
-                opacity: 0; 
-                transform: translate(-50%, -50%) scale(0.8) translateY(-50px); 
+                opacity: 1; 
+                transform: translate(-50%, -50%) scale(1); 
             }
         }
         
         .currency {
-            font-size: 70px;
-            margin-right: 15px;
+            font-size: 68px;
+            margin-right: 10px;
+            color: white;
+            -webkit-text-stroke: 2px currentColor;
+            text-shadow: 
+                0 0 2px #000000,
+                0 0 4px #000000,
+                0 0 8px currentColor;
         }
         
         .title {
             position: absolute;
-            top: 60px;
+            top: 40px;
             left: 50%;
             transform: translateX(-50%);
-            font-size: 48px;
+            font-size: 64px;
             font-weight: 900;
             color: white;
             text-shadow: 
@@ -379,7 +459,7 @@
                 0 0 60px rgba(0, 255, 255, 0.6),
                 0 0 90px rgba(0, 255, 255, 0.4);
             text-transform: uppercase;
-            letter-spacing: 8px;
+            letter-spacing: 12px;
             z-index: 2;
             animation: titleGlow 4s ease-in-out infinite alternate;
         }
@@ -407,65 +487,86 @@
         
         @keyframes glow {
             0% { 
-                text-shadow: 
-                    0 0 30px currentColor,
-                    0 0 60px currentColor,
-                    0 0 90px currentColor;
+                filter: drop-shadow(0 0 20px currentColor);
             }
             100% { 
-                text-shadow: 
-                    0 0 40px currentColor,
-                    0 0 80px currentColor,
-                    0 0 120px currentColor;
+                filter: drop-shadow(0 0 30px currentColor);
             }
         }
         
         /* Responsive design para TV y pantallas horizontales */
         @media (max-width: 1600px) {
-            .jackpot-number { font-size: 75px; top: 8px; left: 12px; }
-            .jackpot-amount { font-size: 88px; }
-            .jackpot-label { font-size: 26px; }
-            .currency { font-size: 64px; }
-            .title { font-size: 44px; }
-            .jackpot-row { height: 210px; padding: 30px 40px; }
-            .jackpot-info { padding-left: 110px; }
+            .jackpot-number { font-size: 100px; }
+            .mega .jackpot-amount, .super .jackpot-amount, .mini .jackpot-amount { 
+                font-size: 84px; 
+                -webkit-text-stroke: 1.8px;
+            }
+            .jackpot-label { font-size: 22px; }
+            .currency { 
+                font-size: 60px; 
+                -webkit-text-stroke: 1.8px;
+            }
+            .title { font-size: 56px; }
+            .jackpot-row { height: 170px; padding: 18px 25px; }
+            .jackpot-info { padding-left: 150px; }
+            .super { margin-left: 50px; }
+            .mini { margin-left: 100px; }
         }
         
         @media (max-width: 1200px) {
-            .jackpot-number { font-size: 65px; top: 8px; left: 12px; }
-            .jackpot-amount { font-size: 78px; }
-            .jackpot-label { font-size: 24px; }
-            .currency { font-size: 56px; }
-            .title { font-size: 40px; }
-            .jackpot-row { height: 190px; padding: 25px 35px; }
+            .jackpot-number { font-size: 80px; }
+            .mega .jackpot-amount, .super .jackpot-amount, .mini .jackpot-amount { 
+                font-size: 72px; 
+                -webkit-text-stroke: 1.5px;
+            }
+            .jackpot-label { font-size: 20px; }
+            .currency { 
+                font-size: 52px; 
+                -webkit-text-stroke: 1.5px;
+            }
+            .title { font-size: 48px; }
+            .jackpot-row { height: 160px; padding: 16px 22px; }
             .container { gap: 20px; padding: 30px; }
-            .jackpot-info { padding-left: 90px; }
+            .jackpot-info { padding-left: 130px; }
+            .super { margin-left: 40px; }
+            .mini { margin-left: 80px; }
         }
         
         @media (max-width: 900px) {
-            .jackpot-number { font-size: 55px; top: 6px; left: 10px; }
-            .jackpot-amount { font-size: 64px; }
-            .jackpot-label { font-size: 20px; }
-            .currency { font-size: 46px; }
-            .title { font-size: 32px; top: 40px; }
-            .jackpot-row { height: 170px; padding: 20px 30px; }
+            .jackpot-number { font-size: 70px; }
+            .mega .jackpot-amount, .super .jackpot-amount, .mini .jackpot-amount { 
+                font-size: 60px; 
+                -webkit-text-stroke: 1.2px;
+            }
+            .jackpot-label { font-size: 18px; }
+            .currency { 
+                font-size: 44px; 
+                -webkit-text-stroke: 1.2px;
+            }
+            .title { font-size: 40px; top: 30px; }
+            .jackpot-row { height: 150px; padding: 15px 20px; }
             .container { gap: 18px; padding: 25px; }
-            .jackpot-info { padding-left: 70px; }
+            .jackpot-info { padding-left: 110px; }
+            .super { margin-left: 30px; }
+            .mini { margin-left: 60px; }
         }
         
+        /* Optimización específica para móviles */
         @media (max-width: 600px) {
             .jackpot-row { 
                 height: auto;
-                padding: 25px;
+                padding: 20px;
                 position: relative;
+                border-radius: 20px;
             }
             .jackpot-number { 
                 position: relative;
                 top: auto;
                 left: auto;
-                font-size: 45px;
+                transform: none;
+                font-size: 60px;
                 color: white;
-                margin-bottom: 15px;
+                margin-bottom: 10px;
                 text-align: center;
             }
             .jackpot-info {
@@ -473,17 +574,30 @@
                 align-items: center;
                 text-align: center;
             }
-            .jackpot-amount { 
+            .mega .jackpot-amount, .super .jackpot-amount, .mini .jackpot-amount { 
                 font-size: 48px; 
                 text-align: center;
+                -webkit-text-stroke: 1px;
             }
             .jackpot-label { 
-                font-size: 18px; 
+                font-size: 16px; 
                 text-align: center;
             }
-            .currency { font-size: 36px; }
-            .title { font-size: 28px; top: 20px; }
-            .container { gap: 15px; padding: 20px; }
+            .currency { 
+                font-size: 36px; 
+                -webkit-text-stroke: 1px;
+            }
+            .title { font-size: 32px; top: 15px; }
+            .container { gap: 15px; padding: 20px; margin-top: 80px; }
+            .floating-text {
+                font-size: 24px;
+                left: 50%;
+                max-width: 95%;
+            }
+            /* En móviles, quitar el efecto escalera */
+            .mega, .super, .mini {
+                margin-left: 0px;
+            }
         }
     </style>
 </head>
@@ -497,8 +611,10 @@
                 <div class="jackpot-label">MEGA</div>
                 <div class="jackpot-amount">
                     <span class="currency">$</span>
-                    <span id="mega-amount">150.00</span>
+                    <span id="mega-amount">100</span>
                 </div>
+    
+    <button class="audio-button" id="audioBtn">🔊</button>
             </div>
         </div>
         
@@ -508,7 +624,7 @@
                 <div class="jackpot-label">SUPER</div>
                 <div class="jackpot-amount">
                     <span class="currency">$</span>
-                    <span id="super-amount">80.00</span>
+                    <span id="super-amount">50</span>
                 </div>
             </div>
         </div>
@@ -519,16 +635,51 @@
                 <div class="jackpot-label">MINI</div>
                 <div class="jackpot-amount">
                     <span class="currency">$</span>
-                    <span id="mini-amount">45.00</span>
+                    <span id="mini-amount">20</span>
                 </div>
             </div>
         </div>
     </div>
     
-    <button class="sorteo-button" id="sorteoBtn">SORTEO</button>
-    
     <script>
-        // Función para generar sparkles aleatorios con efectos futuristas
+        // Configuración de jackpots
+        const jackpotConfig = {
+            mini: {
+                element: document.getElementById('mini-amount'),
+                row: document.querySelector('.mini'),
+                currentValue: 20,
+                increment: 1,
+                target: 50,
+                resetValue: 20,
+                interval: 2000 // 2 segundos
+            },
+            super: {
+                element: document.getElementById('super-amount'),
+                row: document.querySelector('.super'),
+                currentValue: 50,
+                increment: 2,
+                target: 100,
+                resetValue: 50,
+                interval: 3000 // 3 segundos
+            },
+            mega: {
+                element: document.getElementById('mega-amount'),
+                row: document.querySelector('.mega'),
+                currentValue: 100,
+                increment: 4,
+                target: 200,
+                resetValue: 100,
+                interval: 4000 // 4 segundos
+            }
+        };
+        
+        const machines = ['Máquina 1', 'Máquina 2', 'Máquina 3', 'Máquina 4', 'Máquina 5', 'Máquina 6'];
+        
+        // Estado del audio
+        let audioEnabled = false;
+        let audioContext = null;
+        
+        // Función para generar sparkles aleatorios
         function createSparkle() {
             const sparkle = document.createElement('div');
             sparkle.className = 'sparkle';
@@ -536,7 +687,6 @@
             sparkle.style.top = Math.random() * 100 + '%';
             sparkle.style.animationDelay = Math.random() * 3 + 's';
             
-            // Colores futuristas aleatorios
             const colors = ['#00ffff', '#ff00ff', '#00ff64', '#0099ff', '#ff3399'];
             const randomColor = colors[Math.floor(Math.random() * colors.length)];
             sparkle.style.background = randomColor;
@@ -549,185 +699,250 @@
             }, 3000);
         }
         
-        // Crear sparkles cada 300ms para efecto más dinámico
+        // Crear sparkles cada 300ms
         setInterval(createSparkle, 300);
         
-        // Función para actualizar los montos de jackpot (simulación)
-        function updateJackpots() {
-            const megaElement = document.getElementById('mega-amount');
-            const superElement = document.getElementById('super-amount');
-            const miniElement = document.getElementById('mini-amount');
-            
-            // Incrementar ligeramente los valores de forma aleatoria
-            let megaValue = parseFloat(megaElement.textContent);
-            let superValue = parseFloat(superElement.textContent);
-            let miniValue = parseFloat(miniElement.textContent);
-            
-            megaValue += Math.random() * 0.1;
-            superValue += Math.random() * 0.05;
-            miniValue += Math.random() * 0.02;
-            
-            megaElement.textContent = megaValue.toFixed(2);
-            superElement.textContent = superValue.toFixed(2);
-            miniElement.textContent = miniValue.toFixed(2);
+        // Función para inicializar audio
+        function initAudio() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                // Resume audio context si está suspendido
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+                return true;
+            } catch (error) {
+                console.log('Error inicializando audio:', error);
+                return false;
+            }
         }
         
-        // Actualizar jackpots cada 3 segundos
-        setInterval(updateJackpots, 3000);
-        
-        // Función para formatear números con comas
-        function formatNumber(num) {
-            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-        }
-        
-        // Sistema de sorteo
-        let sorteoState = {
-            currentJackpot: 1, // 1 = mini, 2 = super, 3 = mega
-            isRunning: false
-        };
-        
-        const machines = ['Máquina 1', 'Máquina 2', 'Máquina 3', 'Máquina 4', 'Máquina 5', 'Máquina 6'];
-        
-        // Función para crear sonido de celebración repetido
+        // Función para crear sonido de celebración
         function playWinSound() {
-            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-            const frequencies = [523, 659, 784, 1047]; // Do, Mi, Sol, Do (octava)
+            if (!audioEnabled || !audioContext) return;
             
-            // Función para tocar una secuencia completa
-            function playSequence(startTime = 0) {
-                frequencies.forEach((freq, index) => {
+            try {
+                const frequencies = [523, 659, 784, 1047]; // Do, Mi, Sol, Do (octava)
+                
+                function playSequence(startTime = 0) {
+                    frequencies.forEach((freq, index) => {
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillator.frequency.value = freq;
+                        oscillator.type = 'sine';
+                        
+                        const time = audioContext.currentTime + startTime + (index * 0.2);
+                        gainNode.gain.setValueAtTime(0.3, time);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, time + 0.5);
+                        
+                        oscillator.start(time);
+                        oscillator.stop(time + 0.5);
+                    });
+                }
+                
+                // Tocar la secuencia 4 veces durante los 8 segundos
+                playSequence(0);
+                playSequence(2);
+                playSequence(4);
+                playSequence(6);
+            } catch (error) {
+                console.log('Error reproduciendo sonido de celebración:', error);
+            }
+        }
+        
+        // Función para crear sonido de máquina ganadora (más dramático)
+        function playWinnerMachineSound() {
+            if (!audioEnabled || !audioContext) return;
+            
+            try {
+                // Sonido de fanfarria más dramático
+                const winnerSequence = [
+                    { freq: 261, time: 0, duration: 0.3 },     // Do
+                    { freq: 329, time: 0.3, duration: 0.3 },   // Mi
+                    { freq: 392, time: 0.6, duration: 0.3 },   // Sol
+                    { freq: 523, time: 0.9, duration: 0.6 },   // Do (octava alta)
+                    { freq: 659, time: 1.5, duration: 0.4 },   // Mi alto
+                    { freq: 784, time: 1.9, duration: 0.8 }    // Sol alto (sostenido)
+                ];
+                
+                winnerSequence.forEach(note => {
                     const oscillator = audioContext.createOscillator();
                     const gainNode = audioContext.createGain();
                     
                     oscillator.connect(gainNode);
                     gainNode.connect(audioContext.destination);
                     
-                    oscillator.frequency.value = freq;
-                    oscillator.type = 'sine';
+                    oscillator.frequency.value = note.freq;
+                    oscillator.type = 'triangle'; // Sonido más rico
                     
-                    const time = audioContext.currentTime + startTime + (index * 0.2);
-                    gainNode.gain.setValueAtTime(0.3, time);
-                    gainNode.gain.exponentialRampToValueAtTime(0.01, time + 0.5);
+                    const startTime = audioContext.currentTime + note.time;
+                    gainNode.gain.setValueAtTime(0.4, startTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + note.duration);
                     
-                    oscillator.start(time);
-                    oscillator.stop(time + 0.5);
+                    oscillator.start(startTime);
+                    oscillator.stop(startTime + note.duration);
                 });
+                
+                // Agregar efecto de "campanas" al final
+                setTimeout(() => {
+                    if (!audioContext) return;
+                    [1047, 1319, 1568].forEach((freq, index) => {
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillator.frequency.value = freq;
+                        oscillator.type = 'sine';
+                        
+                        const startTime = audioContext.currentTime + (index * 0.1);
+                        gainNode.gain.setValueAtTime(0.3, startTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 1);
+                        
+                        oscillator.start(startTime);
+                        oscillator.stop(startTime + 1);
+                    });
+                }, 2500);
+                
+            } catch (error) {
+                console.log('Error reproduciendo sonido de máquina ganadora:', error);
             }
-            
-            // Tocar la secuencia 4 veces durante los 8 segundos
-            playSequence(0);      // Inmediato
-            playSequence(2);      // A los 2 segundos
-            playSequence(4);      // A los 4 segundos
-            playSequence(6);      // A los 6 segundos
         }
         
         // Función para mostrar efectos de celebración
-        function showWinnerEffects(jackpotRow, winnerMachine) {
-            // Añadir animación de ganador
+        function showWinnerEffects(jackpotRow, winnerMachine, jackpotType) {
             jackpotRow.classList.add('winner-animation');
+            
+            // Ocultar el contenido del jackpot inmediatamente
+            const jackpotContent = jackpotRow.querySelector('.jackpot-content');
+            if (jackpotContent) {
+                jackpotContent.classList.add('hidden');
+            }
+            
+            // Crear y mostrar el mensaje ganador
+            const floatingText = document.createElement('div');
+            floatingText.className = 'floating-text';
+            floatingText.textContent = `¡${winnerMachine} GANA!`;
+            jackpotRow.appendChild(floatingText);
             
             // Crear flash effect
             const flash = document.createElement('div');
             flash.className = 'winner-flash';
             jackpotRow.appendChild(flash);
             
-            // Crear texto flotante
-            const floatingText = document.createElement('div');
-            floatingText.className = 'floating-text';
-            floatingText.textContent = `¡${winnerMachine} GANA!`;
-            jackpotRow.appendChild(floatingText);
-            
-            // Reproducir sonido
+            // Reproducir sonido de celebración general
             playWinSound();
             
-            // Crear sparkles extra durante toda la celebración
+            // Reproducir sonido específico de máquina ganadora (más dramático)
+            setTimeout(() => {
+                playWinnerMachineSound();
+            }, 500);
+            
+            // Crear sparkles extra
             for (let i = 0; i < 40; i++) {
                 setTimeout(() => createSparkle(), i * 200);
             }
             
-            // Limpiar efectos después de la animación extendida
+            // Limpiar efectos después de 8 segundos y mostrar jackpot nuevamente
             setTimeout(() => {
                 jackpotRow.classList.remove('winner-animation');
-                if (flash.parentNode) flash.remove();
+                if (jackpotContent) {
+                    jackpotContent.classList.remove('hidden');
+                }
                 if (floatingText.parentNode) floatingText.remove();
-            }, 8000); // Cambiado de 3000 a 8000ms
+                if (flash.parentNode) flash.remove();
+            }, 8000);
         }
         
-        // Función principal del sorteo
-        function runSorteo() {
-            if (sorteoState.isRunning) return;
+        // Función para hacer sorteo automático
+        function autoSorteo(jackpotType) {
+            const config = jackpotConfig[jackpotType];
+            const winnerIndex = Math.floor(Math.random() * machines.length);
+            const winnerMachine = machines[winnerIndex];
             
-            sorteoState.isRunning = true;
-            const sorteoBtn = document.getElementById('sorteoBtn');
-            sorteoBtn.disabled = true;
-            sorteoBtn.textContent = 'SORTEANDO...';
+            // Mostrar efectos de celebración
+            showWinnerEffects(config.row, winnerMachine, jackpotType);
             
-            // Determinar qué jackpot sortear
-            let jackpotType, jackpotRow, amountElement;
-            
-            switch (sorteoState.currentJackpot) {
-                case 1:
-                    jackpotType = 'MINI';
-                    jackpotRow = document.querySelector('.mini');
-                    amountElement = document.getElementById('mini-amount');
-                    break;
-                case 2:
-                    jackpotType = 'SUPER';
-                    jackpotRow = document.querySelector('.super');
-                    amountElement = document.getElementById('super-amount');
-                    break;
-                case 3:
-                    jackpotType = 'MEGA';
-                    jackpotRow = document.querySelector('.mega');
-                    amountElement = document.getElementById('mega-amount');
-                    break;
-            }
-            
-            // Simular tiempo de sorteo
+            // Resetear el jackpot después de la celebración
             setTimeout(() => {
-                // Elegir máquina ganadora aleatoriamente
-                const winnerIndex = Math.floor(Math.random() * machines.length);
-                const winnerMachine = machines[winnerIndex];
-                
-                // Mostrar efectos de celebración
-                showWinnerEffects(jackpotRow, winnerMachine);
-                
-                // Después de la celebración, resetear el jackpot según el tipo
-                setTimeout(() => {
-                    switch (sorteoState.currentJackpot) {
-                        case 1: // MINI
-                            amountElement.textContent = '30.00';
-                            break;
-                        case 2: // SUPER
-                            amountElement.textContent = '50.00';
-                            break;
-                        case 3: // MEGA
-                            amountElement.textContent = '100.00';
-                            break;
-                    }
-                    
-                    // Avanzar al siguiente jackpot o reiniciar
-                    sorteoState.currentJackpot++;
-                    if (sorteoState.currentJackpot > 3) {
-                        sorteoState.currentJackpot = 1;
-                    }
-                    
-                    // Reactivar botón
-                    sorteoState.isRunning = false;
-                    sorteoBtn.disabled = false;
-                    sorteoBtn.textContent = 'SORTEO';
-                    
-                }, 8000); // Cambiado de 3000 a 8000ms
-                
-            }, 2000); // 2 segundos de "sorteo"
+                config.currentValue = config.resetValue;
+                config.element.textContent = config.currentValue;
+            }, 8000);
         }
         
-        // Event listener para el botón
-        document.getElementById('sorteoBtn').addEventListener('click', runSorteo);
-        // Aplicar formato inicial
-        document.querySelectorAll('[id$="-amount"]').forEach(element => {
-            const value = parseFloat(element.textContent);
-            element.textContent = formatNumber(value.toFixed(2));
+        // Función para incrementar jackpot
+        function incrementJackpot(jackpotType) {
+            const config = jackpotConfig[jackpotType];
+            
+            // Solo incrementar si no está en celebración
+            if (!config.row.classList.contains('winner-animation')) {
+                config.currentValue += config.increment;
+                config.element.textContent = config.currentValue;
+                
+                // Verificar si llegó al objetivo
+                if (config.currentValue >= config.target) {
+                    autoSorteo(jackpotType);
+                }
+            }
+        }
+        
+        // Iniciar los intervalos para cada jackpot
+        setInterval(() => incrementJackpot('mini'), jackpotConfig.mini.interval);
+        setInterval(() => incrementJackpot('super'), jackpotConfig.super.interval);
+        setInterval(() => incrementJackpot('mega'), jackpotConfig.mega.interval);
+        
+        // Manejar botón de audio
+        document.getElementById('audioBtn').addEventListener('click', function() {
+            if (!audioEnabled) {
+                if (initAudio()) {
+                    audioEnabled = true;
+                    this.textContent = '🔊';
+                    this.classList.add('enabled');
+                    
+                    // Reproducir sonido de prueba
+                    setTimeout(() => {
+                        playWinSound();
+                    }, 200);
+                }
+            } else {
+                audioEnabled = false;
+                this.textContent = '🔇';
+                this.classList.remove('enabled');
+                if (audioContext) {
+                    audioContext.close();
+                    audioContext = null;
+                }
+            }
+        });
+        
+        // Prevenir zoom en dispositivos móviles
+        document.addEventListener('gesturestart', function (e) {
+            e.preventDefault();
+        });
+        
+        document.addEventListener('gesturechange', function (e) {
+            e.preventDefault();
+        });
+        
+        document.addEventListener('gestureend', function (e) {
+            e.preventDefault();
+        });
+        
+        // Fijar altura en móviles
+        function setVH() {
+            let vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+        }
+        
+        setVH();
+        window.addEventListener('resize', setVH);
+        window.addEventListener('orientationchange', function() {
+            setTimeout(setVH, 500);
         });
     </script>
 </body>
